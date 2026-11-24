@@ -158,10 +158,14 @@ class PDFChatbot:
         self._temp_path: Path | None = None
         self._last_sources: list[Document] = []
         self._doc_info: dict[str, int | str] = {}
+        self._docs: list[Document] = []
+        self._vocab: set[str] | None = None
+        self._llm_runtime = None
 
         pdf_path = self._resolve_pdf_path(pdf_source)
         try:
             docs = self._load_and_split(pdf_path)
+            self._docs = docs
             retriever = self._build_index(docs, pdf_path)
             self._chain = self._build_chain(retriever)
         except Exception:
@@ -231,6 +235,85 @@ class PDFChatbot:
                     yield chunk["answer"]
         except Exception as exc:
             self._reraise_as_llm_error(exc)
+
+    def stream_summary(
+        self,
+        instruction: str,
+        max_head_chunks: int = 3,
+        max_tail_chunks: int = 3,
+    ) -> Generator[str, None, None]:
+        """논문 전체 요약을 스트리밍한다 (질문 검색 대신 고정 구간 사용).
+
+        "핵심이 뭐야?" 같은 요약 요청은 질문 문장으로 검색하면 참고문헌·부록 조각이
+        걸려 LLM이 "찾을 수 없습니다"로 답하는 문제가 있었다.
+        → 초록·서론(앞부분) + 결론(Conclusion) 섹션 청크를 고정 컨텍스트로 쓴다.
+        """
+        docs = self.summary_docs(max_head_chunks, max_tail_chunks)
+        if not docs:
+            yield from self.stream_chat(instruction, session_id="summary")
+            return
+
+        self._last_sources = docs
+        self._log_retrieval(docs)
+        context = "\n\n".join(d.page_content for d in docs)
+        prompt = ChatPromptTemplate.from_messages([
+            (
+                "system",
+                "You are a helpful research assistant. "
+                "The context below is the abstract/introduction and the conclusion of a paper. "
+                "Summarize the paper based ONLY on this context. "
+                "Always answer in Korean only (no Chinese or Japanese characters).\n\n"
+                "Context:\n{context}",
+            ),
+            ("human", "{input}"),
+        ])
+        llm = self._llm_runtime or self._llm or ChatOllama(
+            model=self._config.llm_model,
+            temperature=self._config.llm_temperature,
+        )
+        try:
+            for chunk in (prompt | llm).stream({"context": context, "input": instruction}):
+                text = getattr(chunk, "content", chunk)
+                if text:
+                    yield text
+        except Exception as exc:
+            self._reraise_as_llm_error(exc)
+
+    def summary_docs(self, max_head_chunks: int = 3, max_tail_chunks: int = 3) -> list[Document]:
+        """요약용 고정 청크: 문서 앞부분 + Conclusion(없으면 Discussion) 섹션."""
+        import re
+
+        docs = self._docs
+        if not docs:
+            return []
+        head = docs[:max_head_chunks]
+
+        heading = re.compile(
+            r"(?im)^\s*(\d+(\.\d+)*\.?\s*)?(conclusions?|concluding remarks|결론)\s*$"
+        )
+        fallback = re.compile(r"(?im)^\s*(\d+(\.\d+)*\.?\s*)?(discussion|summary|요약)\s*$")
+        start = None
+        for pattern in (heading, fallback):
+            for i, d in enumerate(docs[max_head_chunks:], start=max_head_chunks):
+                if pattern.search(d.page_content):
+                    start = i  # 마지막 매치(본문 뒤쪽)를 사용
+            if start is not None:
+                break
+        tail = docs[start:start + max_tail_chunks] if start is not None else []
+        return head + [d for d in tail if d not in head]
+
+    @property
+    def vocab(self) -> set[str]:
+        """논문에 등장하는 영문 토큰(소문자) 집합. 범위 밖 판정 보정에 사용."""
+        if self._vocab is None:
+            import re
+
+            self._vocab = {
+                t.lower()
+                for d in self._docs
+                for t in re.findall(r"[A-Za-z][A-Za-z0-9\-]+", d.page_content)
+            }
+        return self._vocab
 
     def get_doc_info(self) -> dict[str, int | str]:
         """인덱싱된 문서의 메타데이터를 반환한다.
@@ -408,6 +491,7 @@ class PDFChatbot:
             model=self._config.llm_model,
             temperature=self._config.llm_temperature,
         )
+        self._llm_runtime = llm
 
         # 후속 질문("그것의 정확도는?")을 독립적인 질문("CNN 모델의 정확도는?")으로 재작성
         contextualize_prompt = ChatPromptTemplate.from_messages([

@@ -62,7 +62,11 @@ def stream_summarize(chatbot, question: str, session_id: str, style: str = "defa
         "이 논문의 핵심 내용을 한국어로 요약해주세요.\n"
         "1) 연구 목적 2) 방법론 3) 주요 결과 4) 결론 순서로 작성하세요."
     )
-    yield from chatbot.stream_chat(_apply_style(base, style), session_id)
+    # 요약은 질문 검색 대신 초록·결론 고정 구간을 사용 (rag_engine.stream_summary)
+    if hasattr(chatbot, "stream_summary"):
+        yield from chatbot.stream_summary(_apply_style(base, style))
+    else:
+        yield from chatbot.stream_chat(_apply_style(base, style), session_id)
 
 
 def stream_confirm(chatbot, question: str, session_id: str, style: str = "default") -> Generator[str, None, None]:
@@ -148,6 +152,12 @@ _OOS_KEYWORDS: list[str] = [
 # ── 임베딩 유사도 분류기 ──────────────────────────────────────────────────────
 _EMBED_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 _EMBED_THRESHOLD  = 0.55
+# 1등과 2등 intent 점수 차이가 이보다 작으면 임베딩 결과를 믿지 않고 LLM으로 넘긴다.
+# (예: "CEC가 뭔지 설명해줘" → 모든 intent가 0.85~0.88로 비슷 → 1등이 out_of_scope)
+_EMBED_MARGIN     = 0.03
+
+_STOPWORDS = {"the", "a", "an", "of", "to", "in", "is", "and", "or", "for", "on", "vs"}
+_EXPLAIN_CUES = ("설명", "뭐야", "뭔지", "란", "이란", "의미", "뜻")
 
 _INTENT_EXAMPLES: dict[str, list[str]] = {
     "summarize": [
@@ -239,8 +249,8 @@ class _EmbeddingIntentClassifier:
         for intent, examples in _INTENT_EXAMPLES.items():
             self._intent_vecs[intent] = self._embeddings.embed_documents(examples)
 
-    def classify(self, question: str) -> tuple[str, float]:
-        """(intent, max_cosine_similarity) 반환. intent별 최고 점수를 로그로 출력."""
+    def classify(self, question: str) -> tuple[str, float, float]:
+        """(intent, max_cosine_similarity, margin) 반환. intent별 최고 점수를 로그로 출력."""
         import numpy as np
 
         self._ensure_loaded()
@@ -257,23 +267,42 @@ class _EmbeddingIntentClassifier:
 
         best_intent = max(intent_scores, key=intent_scores.__getitem__)
         best_score  = intent_scores[best_intent]
+        second      = max(v for k, v in intent_scores.items() if k != best_intent)
+        margin      = best_score - second
 
         scores_str = "  ".join(f"{k}={v:.3f}" for k, v in intent_scores.items())
-        logger.info("[intent] Q=\"%s\"  %s  → %s (%.3f)", question, scores_str, best_intent, best_score)
+        logger.info("[intent] Q=\"%s\"  %s  → %s (%.3f, margin %.3f)",
+                    question, scores_str, best_intent, best_score, margin)
 
-        return best_intent, best_score
+        return best_intent, best_score, margin
 
 
 _embedding_classifier = _EmbeddingIntentClassifier()
 
 
-def classify_intent(question: str) -> str:
+def _guard_out_of_scope(question: str, intent: str, paper_vocab: set[str] | None) -> str:
+    """범위 밖 판정이라도 질문의 영문 용어가 논문에 실제로 있으면 범위 안으로 되돌린다."""
+    import re
+
+    if intent != "out_of_scope" or not paper_vocab:
+        return intent
+    terms = {t.lower() for t in re.findall(r"[A-Za-z][A-Za-z0-9\-]+", question)} - _STOPWORDS
+    hits = sorted(t for t in terms if t in paper_vocab)
+    if not hits:
+        return intent
+    fixed = "explain" if any(c in question for c in _EXPLAIN_CUES) else "qa"
+    logger.info("[intent] guard: out_of_scope→%s (논문에 있는 용어: %s)  Q=\"%s\"", fixed, hits, question)
+    return fixed
+
+
+def classify_intent(question: str, paper_vocab: set[str] | None = None) -> str:
     """
     질문 의도를 분류한다 (동기).
     1단계: 키워드 사전 필터 (즉시 처리)
     2단계: 임베딩 유사도 분류 (LLM 없이 ~10ms)
     3단계: LLM 폴백 (유사도 낮은 희귀 케이스)
-    반환값: "qa" | "explain" | "quiz" | "summarize" | "out_of_scope"
+    보정: 임베딩·LLM이 out_of_scope로 판정해도 질문 용어가 논문(paper_vocab)에 있으면 범위 안으로 처리
+    반환값: "qa" | "explain" | "quiz" | "summarize" | "confirm" | "out_of_scope"
     """
     q_lower = question.lower()
 
@@ -290,10 +319,13 @@ def classify_intent(question: str) -> str:
 
     # 2단계: 임베딩 유사도 분류
     try:
-        intent, score = _embedding_classifier.classify(question)
-        if score >= _EMBED_THRESHOLD:
-            return intent
-        logger.info("[intent] embedding score=%.3f < threshold, falling back to LLM", score)
+        intent, score, margin = _embedding_classifier.classify(question)
+        if score >= _EMBED_THRESHOLD and margin >= _EMBED_MARGIN:
+            return _guard_out_of_scope(question, intent, paper_vocab)
+        if score < _EMBED_THRESHOLD:
+            logger.info("[intent] embedding score=%.3f < threshold, falling back to LLM", score)
+        else:
+            logger.info("[intent] embedding margin=%.3f < %.2f (애매함), falling back to LLM", margin, _EMBED_MARGIN)
     except Exception as e:
         logger.warning("[intent] embedding error: %s, falling back to LLM", e)
 
@@ -305,7 +337,7 @@ def classify_intent(question: str) -> str:
     for intent in ("out_of_scope", "explain", "quiz", "summarize", "qa"):
         if intent in content:
             logger.info("[intent] LLM→%s  Q=\"%s\"", intent, question)
-            return intent
+            return _guard_out_of_scope(question, intent, paper_vocab)
     return "qa"
 
 

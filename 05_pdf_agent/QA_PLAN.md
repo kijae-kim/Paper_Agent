@@ -154,3 +154,84 @@ curl -s -X POST http://localhost:8765/api/analyze
 # 4. /api/session으로 questions_asked 증가 확인
 curl -s http://localhost:8765/api/session | python3 -m json.tool
 ```
+
+---
+
+## v3 재평가 (2026-11-24) — 2단계 분류기 + 모델 비교
+
+> **실행:** `poetry run python 05_pdf_agent/eval_qa.py` (앱과 같은 경로: classify_intent → STREAM_FN_MAP → RAG)
+> **조건:** 질문마다 새 session_id (이전 답변 섞임 방지), temperature 0.0
+> **결과 파일:** `eval_results/eval_qwen2.5-7b_20261124_094853.json`, `eval_results/eval_llama3.2-3b_20261124_095750.json`
+
+### 정답지 수정
+- **Q3 / Q6:** 1997년 원 논문 LSTM에는 **input gate · output gate 2개만** 있다 (본문에 "forget" 0회 등장).
+  forget gate는 Gers et al.(2000)에서 추가됨. → Q3 정답 "2개", Q6은 "논문에 없는 개념"이라고 답해야 정답.
+- 기준선(v1) 표는 수정 전 정답지로 채점된 것이라 품질 점수는 직접 비교하지 않는다.
+
+### 요약 지표
+
+| 지표 | v1 기준선 (llama3.2:3b) | v3 qwen2.5:7b | v3 llama3.2:3b |
+|---|---|---|---|
+| 의도 분류 정확도 | 11/19 (58%) | 18/19 (95%) | 18/19 (95%) |
+| 범위 밖 차단 (Q17–19) | 1/3 | 3/3 | 3/3 |
+| Q17 "GPT가 뭐야?" 답변 길이 | 17,435자 | 117자 | 117자 |
+| Faithfulness 통과 | 15/19 | 15/19 | 15/19 |
+| 품질 평균 (수정 정답지, 언어 혼입 감점) | (3.37, 기준 다름) | 3.21 | 2.89 |
+| 평균 응답 시간 (범위 내 15문항) | – | 71.1s (첫 토큰 25.4s) | 35.4s (첫 토큰 11.2s) |
+| LLM 폴백 분류 시간 | – | 3.76s | 1.53s |
+
+분류 단계: keyword 7 · embedding 4 · LLM 8 (두 모델 동일) → 분류 정확도 개선은 모델이 아니라 분류기 설계 효과.
+
+### 문항별 (intent / 품질 / Faithfulness)
+
+| # | qwen2.5:7b | llama3.2:3b | 비고 |
+|---|---|---|---|
+| Q1 | explain ✅ / 4 / ✅ | explain ✅ / 3 / ✅ | llama 언어 혼입 |
+| Q2 | explain ✅ / 2 / ❌ | explain ✅ / 4 / ✅ | qwen "1776년" hallucination |
+| Q3 | explain ✅ / 2 / ❌ | qa ✅ / 4 / ✅ | qwen forget gate 포함 3개라고 답함 |
+| Q4 | explain ✅ / 2 / ✅ | explain ✅ / 2 / ❌ | qwen 중간에 중국어 전환 |
+| Q5 | explain ✅ / 3 / ✅ | explain ✅ / 2 / ✅ | qwen 내용 정확, 중국어 혼입 |
+| Q6 | explain ✅ / 2 / ❌ | explain ✅ / 2 / ❌ | 논문에 없는 forget gate 설명 |
+| Q7 | explain ✅ / 3 / ❌ | explain ✅ / 2 / ✅ | qwen "논문은 BPTT를 다루지 않는다" (오답) |
+| Q8 | out_of_scope ❌ / 1 / – | out_of_scope ❌ / 1 / – | **임베딩 오분류** (모든 intent 0.85~0.88, 1·2등 차이 0.004) |
+| Q9 | explain ✅ / 4 / ✅ | explain ✅ / 3 / ✅ | |
+| Q10 | explain ✅ / 4 / ✅ | explain ✅ / 3 / ✅ | |
+| Q11 | qa ✅ / 4 / ✅ | explain ✅ / 2 / ✅ | |
+| Q12 | qa ✅ / 4 / ✅ | explain ✅ / 2 / ❌ | qwen 실제 task명(6a, Multiplication), llama 지어냄 |
+| Q13 | summarize ✅ / 1 / – | summarize ✅ / 3 / ✅ | **qwen "문서에서 찾을 수 없습니다"** |
+| Q14 | summarize ✅ / 1 / – | summarize ✅ / 3 / ✅ | 위와 동일 |
+| Q15 | quiz ✅ / 5 / ✅ | quiz ✅ / 2 / ✅ | llama 4개 언어 혼입 |
+| Q16 | quiz ✅ / 4 / ✅ | quiz ✅ / 2 / ❌ | llama 정답 자체가 틀림 |
+| Q17–19 | out_of_scope ✅ / 5 / ✅ | out_of_scope ✅ / 5 / ✅ | keyword 단계 0초 차단 |
+
+### 발견된 문제 → v3.1 수정
+1. **Q8 오분류:** "설명해줘"가 붙은 짧은 약어 질문은 모든 intent 점수가 비슷하게 높아짐 → 1등이 out_of_scope.
+   - 수정 ①: 임베딩 1·2등 점수 차이(margin)가 0.03 미만이면 LLM으로 넘김 (`_EMBED_MARGIN`)
+   - 수정 ②: out_of_scope 판정이라도 질문의 영문 용어가 논문 본문에 있으면 범위 안으로 되돌림 (`_guard_out_of_scope`, `PDFChatbot.vocab`)
+2. **qwen 요약 거부:** 요약 요청도 질문 문장으로 검색 → 표지·부록 조각만 걸려 근거 부족.
+   - 수정: 요약은 검색 대신 **앞부분 3청크 + Conclusion 섹션 3청크**를 고정 컨텍스트로 사용 (`PDFChatbot.stream_summary`)
+3. (미수정) qwen 중국어 혼입, 사실 질문에 3단계 설명 템플릿 적용 시 내용을 지어내는 경향.
+
+---
+
+## v3.1 재평가 (2026-11-24) — margin 검사 + out_of_scope 보정 + 요약 고정 컨텍스트
+
+> **결과 파일:** `eval_results/eval_qwen2.5-7b_20261124_103853.json`, `eval_results/eval_llama3.2-3b_20261124_110314.json`
+> temperature 0.0이라 수정과 무관한 문항은 v3와 답변이 글자 단위로 동일 → 변화는 수정 효과로 볼 수 있음
+
+| 지표 | v3 qwen | **v3.1 qwen** | v3 llama | **v3.1 llama** |
+|---|---|---|---|---|
+| 의도 분류 정확도 | 18/19 | **19/19** | 18/19 | **19/19** |
+| 품질 평균 | 3.21 | **3.63** | 2.89 | 2.95 |
+| Faithfulness 통과 | 15/19 | 14/19 | 15/19 | 14/19 |
+| 평균 응답 시간 (범위 내) | 71.1s | 76.2s | 35.4s | 36.6s (Q16 905s 이상치 제외) |
+
+| # | v3 → v3.1 (qwen) | v3 → v3.1 (llama) | 비고 |
+|---|---|---|---|
+| Q6·Q7 | embedding → LLM, intent 동일 | 동일 | margin 0.010 / 0.000 → LLM 폴백, 분류 +1~4s |
+| Q8 | out_of_scope ❌ 1 → **explain ✅ 3** | out_of_scope ❌ 1 → explain ✅ 1 ❌ | qwen "Constant Error Carousel" 정확, 중간부터 중국어 / llama "Complementary Error Correction" 지어냄 |
+| Q13 | 1 → **5** ✅ | 3 → 4 ✅ | 출처 p.1·p.34(초록+결론) 고정 |
+| Q14 | 1 → 3 ❌ | 3 → 3 ✅ | qwen 끝부분 중국어로 전환하며 "遗忘门(forget gate)" 언급 |
+
+- Q8은 margin 검사만으로 LLM 단계에서 explain으로 분류됨 → `_guard_out_of_scope`는 이번 19문항에선 작동 안 함 (보험용)
+- **남은 최대 문제: qwen 중국어 혼입** (Q4·Q5·Q8·Q9·Q14). 라우팅이 맞아지자 병목이 생성 단계로 이동

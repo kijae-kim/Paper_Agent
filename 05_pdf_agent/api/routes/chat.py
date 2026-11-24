@@ -69,7 +69,7 @@ async def chat_stream(req: ChatRequest) -> StreamingResponse:
         try:
             # Phase 2: LangGraph로 의도 분류 (동기, ~1~2초)
             yield 'data: {"type":"intent_classifying"}\n\n'
-            intent = classify_intent(req.question)
+            intent = classify_intent(req.question, paper_vocab=getattr(chatbot, "vocab", None))
             yield f"data: {json.dumps({'type': 'intent', 'content': intent}, ensure_ascii=False)}\n\n"
 
             # 의도에 맞는 스트리밍 함수 선택 후 API 레이어에서 직접 스트리밍

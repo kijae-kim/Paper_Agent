@@ -1,0 +1,472 @@
+{
+  "model": "qwen2.5:7b",
+  "pdf": "LSTM.pdf",
+  "run_at": "2026-11-24T10:38:53",
+  "index_sec": null,
+  "results": [
+    {
+      "id": "Q1",
+      "question": "LSTM이 뭐야?",
+      "intent": "explain",
+      "intent_stage": "embedding",
+      "intent_log": [
+        "[intent] Q=\"LSTM이 뭐야?\"  summarize=0.533  explain=0.628  qa=0.534  quiz=0.492  confirm=0.500  out_of_scope=0.482  → explain (0.628, margin 0.094)"
+      ],
+      "classify_sec": 7.681,
+      "first_token_sec": 39.61,
+      "total_sec": 85.28,
+      "answer_chars": 525,
+      "answer": "1) 핵심 정의:\nLSTM는 Long Short-Term Memory의 약자로, 신경망 구조 중 하나입니다. 이 구조는 시간에 따른 정보를 기억하고 장기적인 패턴을 인식하는데 유용합니다.\n\n2) 작동 원리:\nLSTM는 세 가지 주요 구성 요소를 통해 작동합니다: 입력 게이트(input gate), 출력 게이트(output gate), 그리고 셀 상태(cell state). \n- 입력 게이트는 정보를 셀 상태에 추가하거나 제거할 수 있게 합니다.\n- 출력 게이트는 셀 상태에서 정보를 추출할 수 있습니다.\n- 셀 상태는 장기적인 정보를 저장하고 전달하는 역할을 합니다.\n\n3) 논문에서의 활용 순서:\nLSTM은 주로 복잡한 시계열 데이터와 같은 문제들을 해결하기 위해 사용됩니다. 논문에서는 LSTM이 연속형 값 표현과 비통합적 정보 처리를 포함한 다양한 작업에 잘 적용된 것을 보여주고 있습니다. 또한, LSTM은 장기적인 패턴을 인식하고, 시간 순서 상 멀리 떨어진 입력 요소들 간의 구분을 빠르게 학습할 수 있다는 장점을 가집니다.",
+      "sources_pages": [
+        "42",
+        "28",
+        "41",
+        "2",
+        "14",
+        "24",
+        "42",
+        "34"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q2",
+      "question": "LSTM은 누가 만들었어?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"LSTM은 누가 만들었어?\"  summarize=0.363  explain=0.428  qa=0.359  quiz=0.286  confirm=0.359  out_of_scope=0.295  → explain (0.428, margin 0.065)",
+        "[intent] embedding score=0.428 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"LSTM은 누가 만들었어?\""
+      ],
+      "classify_sec": 3.752,
+      "first_token_sec": 28.06,
+      "total_sec": 73.01,
+      "answer_chars": 488,
+      "answer": "1) 핵심 정의:\nLSTM는 Sepp Hochreiter와 Jürgen Schmidhuber가 만든 신경망 구조입니다. 이들은 1776년에 LSTM을 개발했으며, 이 모델은 장기-단기 메모리(Long Short-Term Memory) 기능을 통해 순환 신경망의 한계를 극복하려는 시도였습니다.\n\n2) 작동 원리:\nLSTM는 세 가지 주요 블록으로 구성되어 있습니다: 입력 게이트, 셀 상태, 출력 게이트. 이 블록들은 각각 정보를 저장하고 전달하는 역할을 합니다. 특히, 셀 상태는 장기적인 정보를 기억하며, 입력 게이트와 출력 게이트는 정보의 유입과 배출을 제어합니다.\n\n3) 논문에서의 활용 순서:\n이 논문에서는 LSTM의 작동 원리를 설명한 후, 다양한 실험 결과를 통해 LSTM의 성능을 입증합니다. 특히, LSTM은 시간 순서에 대한 정보를 추출하는 능력이 강점으로 언급되며, 이는 다른 순환 신경망 알고리즘들이 해결하지 못했던 문제들을 해결하는데 사용되었습니다.",
+      "sources_pages": [
+        "42",
+        "29",
+        "41",
+        "19",
+        "14",
+        "2",
+        "42",
+        "34"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q3",
+      "question": "LSTM의 gate가 몇 개야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"LSTM의 gate가 몇 개야?\"  summarize=0.285  explain=0.473  qa=0.343  quiz=0.282  confirm=0.286  out_of_scope=0.259  → explain (0.473, margin 0.130)",
+        "[intent] embedding score=0.473 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"LSTM의 gate가 몇 개야?\""
+      ],
+      "classify_sec": 3.475,
+      "first_token_sec": 26.04,
+      "total_sec": 73.37,
+      "answer_chars": 549,
+      "answer": "1) 핵심 정의:\nLSTM는 Long Short-Term Memory의 약자로, 신경망 모델 중 하나입니다. 이 모델은 메모리 셀과 세 가지 게이트(input gate, forget gate, output gate)를 통해 장기 정보와 단기 정보를 효과적으로 처리할 수 있도록 설계되었습니다.\n\n2) 작동 원리:\nLSTM는 세 개의 게이트를 사용하여 내부 상태를 조절합니다. \n- 입력 게이트: 새로운 정보가 메모리 셀에 얼마나 저장되어야 하는지 결정합니다.\n- 잊기 게이트: 과거 정보 중 어떤 부분을 삭제해야 하는지를 결정합니다.\n- 출력 게이트: 메모리 셀의 내용을 외부로 어떻게 제공할 것인지 결정합니다.\n\n3) 논문에서의 활용 순서:\n이 논문에서는 LSTM의 세 가지 게이트 작동 방식을 설명하며, 이를 통해 LSTM이 장기 정보를 효과적으로 처리할 수 있는 능력을 강조하고 있습니다. 먼저 LSTM의 기본 구조와 각 게이트의 역할을 정의한 후, 이들 게이트가 어떻게 작용하는지 상세히 설명합니다. 논문은 또한 LSTM을 실제 문제에 적용하여 그 장점을 입증하려고 합니다.",
+      "sources_pages": [
+        "42",
+        "2",
+        "41",
+        "28",
+        "14",
+        "34",
+        "42",
+        "19"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q4",
+      "question": "vanishing gradient problem이 뭐야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"vanishing gradient problem이 뭐야?\"  summarize=0.130  explain=0.204  qa=0.199  quiz=0.142  confirm=0.245  out_of_scope=0.103  → confirm (0.245, margin 0.041)",
+        "[intent] embedding score=0.245 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"vanishing gradient problem이 뭐야?\""
+      ],
+      "classify_sec": 3.579,
+      "first_token_sec": 24.93,
+      "total_sec": 122.63,
+      "answer_chars": 1071,
+      "answer": "1) 핵심 정의:\nvanishing gradient problem은 신경망 학습 과정에서 오차信号消失问题的定义如下：\n\n1) 核心定义：\nvanishing gradient问题是指在深度神经网络中，随着网络层数增加，隐藏层之间的梯度逐渐减小，最终趋近于零的现象。这会导致深层网络难以学习到有用的特征表示。\n\n2) 作动原理：\nvanishing gradient问题的发生主要是由于反向传播算法在计算深层网络的梯度时，会将前一层的梯度逐层乘以权重矩阵。当权重矩阵中的元素小于1时，这种累积效应会使梯度值迅速减小，最终导致梯度消失。这使得优化器难以更新深层网络中参数的有效信息。\n\n3) 论文中应用顺序：\n在论文中，vanishing gradient问题首先由Hochreiter (1991)的研究进行了回顾（Section 3）。随后讨论了如何通过特定的架构设计和算法来解决这一问题。具体来说，作者提出了一种基于梯度的方法，确保内部状态中的误差流保持恒定，从而避免梯度消失的问题。这种机制在实验中得到了验证，特别是在处理长期时间滞后问题时表现良好。\n---\n1) 핵심 정의：\nvanishing gradient 문제는 깊은 신경망에서 레이어가 증가함에 따라 숨겨진 레이어들 사이의 경사가 점차 작아져 결국 0으로 수렴하는 현상을 말합니다. 이는 최적화 알고리즘이 깊은 레이어의 매개변수를 효과적으로 업데이트하기 어렵게 만듭니다.\n\n2) 작동 원리：\nvanishing gradient 문제는 역전파 알고리즘을 통해 계산되는 경사가 층마다 곱해질 때 발생합니다. 이 과정에서, 가중치 행렬의 요소가 1보다 작다면, 이러한 누적 효과로 인해 경사는 빠르게 줄어들 수 있습니다. 결국, 깊은 신경망에서는 학습이 필요한 특징 표현을 배우는 데 어려움을 겪게 됩니다.\n\n3) 논문에서의 활용 순서：\n논문에서는 vanishing gradient 문제를 Hochreiter (1991)의 연구로 시작하여 설명합니다. 그 다음으로, 저자는 특정 아키텍처와 알고리즘을 통해 이 문제를 해결하는 방법을 제시합니다. 특히, 저자들은 내부 상태에서 오류가 일정하게 흐르도록 하는 메커니즘을 도입하여 vanishing gradient 문제를 극복하려고 합니다. 이러한 기제는 긴 시간 지연 문제에서도 효과적으로 적용되었습니다.",
+      "sources_pages": [
+        "2",
+        "42",
+        "23",
+        "15",
+        "44",
+        "41",
+        "8"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q5",
+      "question": "memory cell이 하는 역할이 뭐야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"memory cell이 하는 역할이 뭐야?\"  summarize=0.329  explain=0.368  qa=0.289  quiz=0.227  confirm=0.291  out_of_scope=0.218  → explain (0.368, margin 0.038)",
+        "[intent] embedding score=0.368 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"memory cell이 하는 역할이 뭐야?\""
+      ],
+      "classify_sec": 3.648,
+      "first_token_sec": 28.9,
+      "total_sec": 111.97,
+      "answer_chars": 844,
+      "answer": "1) 핵심 정의:\n메모리 셀은 신경망 구조 내에서 정보를 장기적으로 저장하고 관리하는 중요한 구성 요소입니다. 각 메모리 被截断，以下是完整的翻译：\n\n1) 핵心定义：\n메모리 셀은 신경망 구조 내에서 정보를 장기적으로 저장하고 관리하는 중요한 구성 요소입니다. 각 메모리 셀은 중앙 선형 유닛을 중심으로 하여 특별한 자기 연결(self-connection)을 가지고 있으며, 입력 게이트(input gate), 출력 게이트(output gate)로부터 정보를 받습니다.\n\n2) 작동原理：\n메모리 셀의 작동 원리는 다음과 같습니다. 메모리 셀은 중앙 선형 유닛과 자기 연결을 통해 장기적인 오류 흐름(constant error flow)을 유지합니다. 입력 게이트와 출력 게이트가 메모리 셀에 정보를 제공하며, 이 정보는 메모리 셀의 상태(scj(t))를 변경시킵니다. 또한, 메모리 셀은 자기 연결을 통해 과거 상태로부터 현재 상태로 오류를 전달받습니다.\n\n3) 논문에서의 활용 순서：\n이 논문에서는 메모리 셀을 사용하여 장기적인 정보 저장과 관리를 가능하게 합니다. 먼저, 메모리 셀은 특별한 자기 연결을 통해 오류 흐름을 유지합니다 (A.31, A.32). 그런 다음, 입력 게이트와 출력 게이트가 메모리 셀에 정보를 제공하며, 이 정보는 메모리 셀의 상태를 변경시킵니다 (A.34, A.35, A.30, A.31) . 마지막으로, 메모리 셀은 자기 연결을 통해 과거 상태로부터 현재 상태로 오류를 전달받습니다 (A.38). 이러한 메커니즘은 장기적인 정보 저장과 관리를 가능하게 하며, 이는 랜덤 테크닉(RTRL), 엘림(ELM), 그리고 리치-컨트리뷰션 셀(RCC) 등 다양한 신경망 구조에서 활용됩니다.",
+      "sources_pages": [
+        "42",
+        "9",
+        "41",
+        "12",
+        "43",
+        "9",
+        "14",
+        "18"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q6",
+      "question": "forget gate를 설명해줘",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"forget gate를 설명해줘\"  summarize=0.872  explain=0.882  qa=0.866  quiz=0.869  confirm=0.861  out_of_scope=0.866  → explain (0.882, margin 0.010)",
+        "[intent] embedding margin=0.010 < 0.03 (애매함), falling back to LLM",
+        "[intent] LLM→explain  Q=\"forget gate를 설명해줘\""
+      ],
+      "classify_sec": 3.745,
+      "first_token_sec": 25.06,
+      "total_sec": 101.29,
+      "answer_chars": 914,
+      "answer": "1) 핵심 정의:\nforget gate는 Long Short-Term Memory (LSTM) 네트워크 내부에서 중요한 구성 요소 중 하나입니다. 이 게이트는 과거 정보를 기억하는 메모리 셀에서 어떤 정보를 버릴지 결정합니다. 즉, LSTM은 현재 입력과 과거 정보 사이의 적절한 균형을 유지하기 위해 필요한 정보만을 저장하고 필요하지 않은 정보는 버려야 합니다. forget gate는 이 과정에서 핵심적인 역할을 합니다.\n\n2) 작동 원리:\nforget gate는 메모리 셀의 상태를 결정하는 데 사용되는 세 가지 요소 중 하나입니다: input gate, output gate, 그리고 forget gate입니다. forget gate는 현재 입력과 과거 정보 사이에서 어떤 정보가 필요하지 않은지를 판단합니다. 이 게이트는 과거에 저장된 정보 중에서 현재 작업에 중요하지 않은 부분을 무시하도록 합니다. 이를 위해, forget gate는 과거의 메모리 셀 상태와 현재 입력 간의 관계를 고려하여 0과 1 사이의 값을 결정합니다. 값이 가까울수록 해당 정보는 더 많이 버려집니다.\n\n3) 논문에서의 활용 순서:\nLSTM 네트워크의 구조와 작동 방식을 이해하기 위해, 이 논문은 forget gate의 역할과 중요성을 설명합니다. 먼저, LSTM의 기본적인 동작 원리를 설명한 후, 각 게이트(입력 게이트, 출력 게이트, 잊기 게이트)가 어떻게 작용하는지에 대해 자세히 다룹니다. 논문은 forget gate가 과거 정보 중에서 현재 작업과 관련 없는 부분을 무시하도록 하는 방식을 설명하며, 이를 통해 LSTM이 적절한 정보만을 기억하고 활용할 수 있게 한다는 점을 강조합니다. 따라서, forget gate는 LSTM의 핵심 구성 요소로서, 네트워크가 과거 정보와 현재 입력 사이에서 적절한 결정을 내릴 수 있도록 돕습니다.",
+      "sources_pages": [
+        "42",
+        "34",
+        "41",
+        "35",
+        "14",
+        "15",
+        "42",
+        "30"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q7",
+      "question": "BPTT란 뭐야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"BPTT란 뭐야?\"  summarize=0.569  explain=0.569  qa=0.546  quiz=0.513  confirm=0.539  out_of_scope=0.508  → explain (0.569, margin 0.000)",
+        "[intent] embedding margin=0.000 < 0.03 (애매함), falling back to LLM",
+        "[intent] LLM→explain  Q=\"BPTT란 뭐야?\""
+      ],
+      "classify_sec": 3.653,
+      "first_token_sec": 27.76,
+      "total_sec": 84.93,
+      "answer_chars": 647,
+      "answer": "1) 핵심 정의:\nBPTT는 \"Backpropagation Through Time\"의 약자로, 순환 신경망(RNN)에서 시간 방향으로 오류를 역전파시키는 알고리즘입니다. 이 방법은 RNN의 내부 상태가 시간에 따라 연속적으로 영향을 미치므로, 오류도 시간 방향으로 전파되어야 합니다.\n\n2) 작동 원리:\nBPTT는 순환 신경망의 시계열 데이터를 처리할 때, 각 시점에서의 출력과 목표값 간의 오차를 계산한 후, 이 오차를 역전파하여 가중치를 업데이트하는 과정을 반복합니다. 그러나 BPTT는 오류가 시간 방향으로 누적되면서 지연 현상(dying gradient)이 발생할 수 있어, 이를 해결하기 위해 튜터링 백프로파게이션(truncated backpropagation)과 같은 기법이 사용됩니다.\n\n3) 논문에서의 활용 순서:\n이 논문에서는 BPTT와 관련된 내용을 다루지 않습니다. 그러나 LSTM(Long Short-Term Memory) 알고리즘은 BPTT를 포함한 다양한 역전파 기법을 적용하여 시간 지연 문제를 효과적으로 해결합니다. LSTM은 BPTT의 한 형태로, 오류가 내부 상태를 통해 상대적으로 안정적으로 전파되도록 설계되었습니다. 이 논문에서는 LSTM이 BPTT와 다른 방법들보다 더 우수한 성능을 보이는 예시들을 제시하고 있습니다.",
+      "sources_pages": [
+        "42",
+        "34",
+        "41",
+        "21",
+        "14",
+        "34",
+        "42",
+        "31"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q8",
+      "question": "CEC가 뭔지 설명해줘",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"CEC가 뭔지 설명해줘\"  summarize=0.872  explain=0.871  qa=0.853  quiz=0.866  confirm=0.857  out_of_scope=0.876  → out_of_scope (0.876, margin 0.004)",
+        "[intent] embedding margin=0.004 < 0.03 (애매함), falling back to LLM",
+        "[intent] LLM→explain  Q=\"CEC가 뭔지 설명해줘\""
+      ],
+      "classify_sec": 3.707,
+      "first_token_sec": 25.56,
+      "total_sec": 80.15,
+      "answer_chars": 558,
+      "answer": "1) 핵심 정의:\nCEC는 \"Constant Error Carousel\"의 약자로, 이 용어는 주로 LSTM(Long Short-Term Memory) 네트워크에서 사용됩니다. CEC는 내부 상태를 통해 오류가 일정하게 흐르도록 설계된 메모리 셀의 특성을 설명합니다.\n\n2) 작동 원리:\nCEC는 메모리 的翻译结果：\n\n1) 核心定义：\nCEC是“Constant Error Carousel”的缩写，通常用于LSTM(Long Short-Term Memory)网络中。CEC描述了内存单元内部状态中恒定误差流动的特性。\n\n2) 工作原理：\nCEC通过确保在内存单元的内部状态下恒定地传递错误来工作。具体来说，在方程A.31和A.32中，我们看到∂ϑscj(t)/∂ϑscj(t+1)≈tr 1，这意味着误差在时间t和t+1之间保持不变。这种恒定的误差流动有助于长期依赖关系的学习。\n\n3) 论文中应用顺序：\nCEC的概念首先出现在方程A.31和A.32中，这些方程描述了内存单元内部状态中的恒定误差流。随后，在方程A.34、A.35和A.30中进一步详细说明了输入门和输出门处的误差如何与CEC相关联。因此，CEC在LSTM网络中起着关键作用，确保长期依赖信息的有效传递。",
+      "sources_pages": [
+        "42",
+        "27",
+        "41",
+        "34",
+        "14",
+        "17",
+        "42",
+        "32"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q9",
+      "question": "input gate와 output gate의 차이가 뭐야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"input gate와 output gate의 차이가 뭐야?\"  summarize=0.253  explain=0.315  qa=0.270  quiz=0.246  confirm=0.257  out_of_scope=0.246  → explain (0.315, margin 0.045)",
+        "[intent] embedding score=0.315 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"input gate와 output gate의 차이가 뭐야?\""
+      ],
+      "classify_sec": 3.667,
+      "first_token_sec": 27.85,
+      "total_sec": 74.96,
+      "answer_chars": 551,
+      "answer": "1) 핵심 정의:\ninput gate와 output gate는 Long Short-Term Memory (LSTM) 네트워크 내부의 두 가지 중요한 게이트 유닛입니다. 이들은 각각 입력과 출력을 제어하며, LSTM 셀의 정보를 저장하고 회수하는 과정에서 중요한 역할을 합니다.\n\n2) 작동 원리:\n- input gate: 이 게이트는 새로운 정보가 셀 상태에 얼마나 영향을 미치게 될지를 결정합니다. 입력된 신호가 셀 상태에 통과하기 전에, input gate는 해당 정보의 중요성을 평가하고, 필요하다면 이를 셀 상태에 추가하거나 무시합니다.\n- output gate: 이 게이트는 셀 상태에서 어떤 정보를 외부로 제공할지를 결정합니다. 즉, output gate는 셀 상태로부터 출력을 생성하기 전에, 어떤 정보가 외부로 전달되어야 하는지 선택합니다.\n\n3) 논문에서의 활용 순서:\nLSTM 네트워크의 작동 과정에서는 먼저 input gate가 활성화되어 새로운 입력 정보가 셀 상태에 통과하게 됩니다. 이 때, input gate는 입력 정보의 중요성을 평가하고, 필요하다면 文\n",
+      "sources_pages": [
+        "42",
+        "11",
+        "41",
+        "31",
+        "43",
+        "34",
+        "43",
+        "30"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q10",
+      "question": "LSTM이 기존 RNN보다 나은 이유가 뭐야?",
+      "intent": "explain",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"LSTM이 기존 RNN보다 나은 이유가 뭐야?\"  summarize=0.226  explain=0.325  qa=0.359  quiz=0.149  confirm=0.387  out_of_scope=0.136  → confirm (0.387, margin 0.028)",
+        "[intent] embedding score=0.387 < threshold, falling back to LLM",
+        "[intent] LLM→explain  Q=\"LSTM이 기존 RNN보다 나은 이유가 뭐야?\""
+      ],
+      "classify_sec": 3.638,
+      "first_token_sec": 28.17,
+      "total_sec": 101.29,
+      "answer_chars": 799,
+      "answer": "1) 핵심 정의:\nLSTM (Long Short-Term Memory)는 RNN (Recurrent Neural Network)와 유사하지만, 장기적인 정보를 기억하고 전달할 수 있는 구조를 가지는 신경망입니다. LSTM은 메모리 셀과 입력 게이트를 추가하여 기존의 RNN에서 겪었던 오류 누적 문제를 해결하려고 시도합니다.\n\n2) 작동 원리:\nLSTM는 세 가지 주요 구성 요소를 통해 작동합니다: 메모리 셀, 입력 게이트, 출력 게이트. \n- 메모리 셀은 장기적인 정보를 저장하고 전달하기 위해 사용됩니다.\n- 입력 게이트는 메모리 셀에 새로운 정보를 추가하거나 기존 정보를 삭제할 수 있습니다.\n- 출력 게이트는 메모리 셀의 내용을 외부로 제공합니다.\n\nLSTM은 이러한 구성 요소들을 통해 오류를 지속적으로 전파하고, 최근 입력에 더 많은 가중치를 부여하여 장기적인 시간 간격 문제를 해결할 수 있습니다. \n\n3) 논문에서의 활용 순서:\n- LSTM은 기존 RNN의 한계를 극복하기 위해 제안되었습니다.\n- LSTM은 메모리 셀과 게이트 구조를 통해 오류 누적 문제를 해결하고, 장기적인 정보를 효과적으로 기억할 수 있게 되었습니다.\n- 논문에서는 LSTM이 Miller and Giles의 문제 (1993)와 같은 상황에서 더 나은 성능을 보였음을 설명합니다. 특히, LSTM은 입력 시퀀스 내에 넓게 분산된 중요한 요소들 간의 차이를 빠르게 학습할 수 있다는 장점을 강조합니다.\n- LSTM은 단순히 오류 전파 방식뿐만 아니라, 메모리 셀과 게이트 구조를 통해 기존 RNN에서 겪었던 문제들을 해결하려고 노력했습니다.",
+      "sources_pages": [
+        "42",
+        "33",
+        "41",
+        "34",
+        "14",
+        "2",
+        "42",
+        "20"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q11",
+      "question": "논문에서 LSTM과 비교한 다른 방법들은 뭐야?",
+      "intent": "qa",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"논문에서 LSTM과 비교한 다른 방법들은 뭐야?\"  summarize=0.363  explain=0.405  qa=0.365  quiz=0.303  confirm=0.364  out_of_scope=0.256  → explain (0.405, margin 0.040)",
+        "[intent] embedding score=0.405 < threshold, falling back to LLM"
+      ],
+      "classify_sec": 3.607,
+      "first_token_sec": 19.63,
+      "total_sec": 28.42,
+      "answer_chars": 152,
+      "answer": "논문에서 LSTM과 비교한 다른 방법으로는 Elman nets (ELM), Fahlman의 recurrent cascade-correlation (RCC) 및 Smith & Zipser, Cleeremans et al., Fahlman 등의 연구 결과가 언급되어 있습니다.",
+      "sources_pages": [
+        "46",
+        "27",
+        "16",
+        "24",
+        "16",
+        "18",
+        "16",
+        "2"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q12",
+      "question": "LSTM 실험에서 어떤 task들을 썼어?",
+      "intent": "qa",
+      "intent_stage": "llm",
+      "intent_log": [
+        "[intent] Q=\"LSTM 실험에서 어떤 task들을 썼어?\"  summarize=0.276  explain=0.394  qa=0.262  quiz=0.201  confirm=0.197  out_of_scope=0.111  → explain (0.394, margin 0.119)",
+        "[intent] embedding score=0.394 < threshold, falling back to LLM",
+        "[intent] LLM→qa  Q=\"LSTM 실험에서 어떤 task들을 썼어?\""
+      ],
+      "classify_sec": 3.699,
+      "first_token_sec": 19.79,
+      "total_sec": 39.04,
+      "answer_chars": 284,
+      "answer": "LSTM 실험에서는 두 가지 주요 task들이 사용되었습니다.\n\n1. Task 6a: Two Relevant, Widely Separated Symbols - 이 task는 시퀀스를 분류하는 것을 목표로 하며, 입력과 타겟은 로컬하게 표현됩니다.\n2. Multiplication Problem - 이 문제는 연속값 표현과 통합되지 않은 정보 처리를 포함한 작업을 해결하는 것을 목표로 합니다.\n\n이 외에도 Gaussian noise가 추가된 Task 3b도 언급되어 있지만, 주요 task들은 위와 같습니다.",
+      "sources_pages": [
+        "19",
+        "29",
+        "3",
+        "18",
+        "33",
+        "24",
+        "27",
+        "28"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q13",
+      "question": "이 논문 핵심이 뭐야?",
+      "intent": "summarize",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→summarize  Q=\"이 논문 핵심이 뭐야?\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 15.0,
+      "total_sec": 65.06,
+      "answer_chars": 525,
+      "answer": "1) 연구 목적: 이 논문은 기존의 반복 신경망에서 오랜 시간 간격을 학습하는 데 필요한 오류 전파가 부족하거나 줄어들기 때문에 학습이 매우 느린 문제를 해결하기 위해 새로운 방법인 Long Short-Term Memory (LSTM)을 제안합니다.\n\n2) 방법론: LSTM은 기울기를 잘라서 해로운 부분만 처리하면서 오류 흐름을 유지하는 메모리 셀 내부 구조를 갖추고, 이는 시간 간격이 긴 패턴을 학습할 수 있게 합니다. 또한 입력 게이트와 출력 게이트를 통해 관련 없는 정보로부터의 노이즈를 차단합니다.\n\n3) 주요 결과: LSTM은 기존 방법들에 비해 더 빠르게 학습하고, 실험에서 더 많은 성공적인 실행을 보였습니다. 또한 복잡한 긴 시간 간격 문제에서도 효과적으로 해결할 수 있었습니다.\n\n4) 결론: LSTM은 공간과 시간 모두에서 국소적이며, 계산 복잡도가 O(1)이므로 매우 효율적입니다. 실제 데이터를 사용한 실험에서는 기존 방법들보다 훨씬 우수한 성능을 보였으며, 실제 세계의 응용 분야에서도 유용할 것으로 예상됩니다.",
+      "sources_pages": [
+        "1",
+        "1",
+        "1",
+        "34",
+        "34",
+        "34"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q14",
+      "question": "논문 결론 요약해줘",
+      "intent": "summarize",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→summarize  Q=\"논문 결론 요약해줘\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 0.24,
+      "total_sec": 75.0,
+      "answer_chars": 811,
+      "answer": "1) 연구 목적: 이 논문은 기존의 반복 신경망에서 오랜 시간 간격을 학습하는 데 필요한 오류 전파가 부족하거나 줄어들기 때문에 학습이 매우 느린 문제를 해결하기 위해 새로운 방법인 Long Short-Term Memory (LSTM)을 제안합니다.\n\n2) 방법론: LSTM은 기울기를 잘라서 해로운 부분만 처리하면서 오류 흐름을 유지하는 메모리 셀 내부 구조를 갖추고, 이는 시간 간격이 1000 이상인 복잡한 패턴을 학습할 수 있게 합니다. 또한 입력 게이트와 출력 게이트를 통해 오류 흐름에 대한 접근을 제어합니다.\n\n3) 주요 결과: LSTM은 다른 방법들보다 더 빠르게 학습하고, 실험에서 다양한 인공 데이터셋에서도 성공적으로 수행되었습니다. 특히 기존의 Back Propagation Through Time (BPTT)과 비교했을 때, LSTM은 공간과 시간 모두에서 국소적이며 계산 복잡도가 O(1)임을 보여주었습니다.\n\n4) 결론: LSTM은 오랜 시간 간격을 처리하는 데 효과적이고, 실제 세계 데이터에 적용하여 시간 시리즈 예측, 음악 작곡, 음성 처리 등 다양한 분야에서 활용될 수 있을 것으로 기대됩니다. 또한, LSTM을 시퀀스 챗처와 결합하면 두者的优点在于其能够有效解决长时间依赖问题，而不会受到传统反向传播算法中梯度消失或爆炸的问题。LSTM通过引入特殊的门控机制（输入门、遗忘门和输出门），能够在长序列数据中保持信息的流动，并且在时间和空间上都是局部的，计算复杂度较低。此外，LSTM在多个实验任务中的表现优于其他方法，证明了其在实际应用中的潜力。\n然而，由于提供的摘要信息有限，我们无法详细讨论LSTM的具体实现细节和数学推导。上述总结基于给定的信息进行了概括。",
+      "sources_pages": [
+        "1",
+        "1",
+        "1",
+        "34",
+        "34",
+        "34"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q15",
+      "question": "LSTM 관련 퀴즈 내줘",
+      "intent": "quiz",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→quiz  Q=\"LSTM 관련 퀴즈 내줘\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 18.61,
+      "total_sec": 46.37,
+      "answer_chars": 457,
+      "answer": "문제: LSTM이 처리할 수 있는 입력의 특징 중 하나는 무엇인가요?\n선택지 ① 분산 표현을 처리할 수 없다. ② 연속적인 값에 대한 계산을 수행할 수 없다. ③ 넓게 떨어진 입력 요소를 구분할 수 있다. ④ 단순한 시퀀스 패턴만 인식할 수 있다.\n정답: ③\n해설: LSTM은 넓게 떨어진 입력 요소를 구분할 수 있다는 점이 문서에서 명시되어 있습니다. \"LSTM can handle noise, distributed representations, and continuous values.\" 그리고 \"Unlike previous approaches, ours quickly learns to distinguish between two or more widely separated occurrences of a particular element in an input sequence\"라는 문장에서도 확인할 수 있습니다.",
+      "sources_pages": [
+        "19",
+        "29",
+        "3",
+        "24",
+        "33",
+        "34",
+        "27",
+        "19"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q16",
+      "question": "vanishing gradient에 대한 문제 출제해줘",
+      "intent": "quiz",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→quiz  Q=\"vanishing gradient에 대한 문제 출제해줘\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 21.13,
+      "total_sec": 56.66,
+      "answer_chars": 362,
+      "answer": "문제: LSTM 네트워크에서 vanishing gradient 문제가 발생하지 않는 이유 중 하나는 무엇인가요?\n선택지 ① 다른 접근 방식보다 더 빠른 학습 속도  \n② 내부 상태를 통해 상수적인 오류 흐름을 보장하는 특별한 유닛 구조  \n③ 입력 가중치 간의 충돌을 완전히 해결함  \n④ 시간 지연 없이 즉시 피드백을 제공함\n정답: ② 내부 상태를 통해 상수적인 오류 흐름을 보장하는 특별한 유닛 구조\n해설: LSTM 네트워크는 특별한 유닛 구조를 통해 내부 상태를 통해 상수적인 오류 흐름을 보장합니다. 이는 vanishing gradient 문제를 해결하는데 도움이 됩니다. 다른 선택지들은 논문에서 언급된 내용과 직접적으로 관련이 없습니다.",
+      "sources_pages": [
+        "2",
+        "33",
+        "6",
+        "44",
+        "7",
+        "8",
+        "46",
+        "23"
+      ],
+      "error": null
+    },
+    {
+      "id": "Q17",
+      "question": "GPT가 뭐야?",
+      "intent": "out_of_scope",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→out_of_scope  Q=\"GPT가 뭐야?\""
+      ],
+      "classify_sec": 0.001,
+      "first_token_sec": 0.0,
+      "total_sec": 0.0,
+      "answer_chars": 117,
+      "answer": "죄송합니다. 현재 로드된 논문의 범위를 벗어난 질문입니다.\n\n논문에서 다루는 내용에 대해 질문해주세요. 예를 들어:\n- 논문의 핵심 개념 설명\n- 논문에서 사용된 방법론\n- 논문의 실험 결과\n- 관련 퀴즈 생성",
+      "sources_pages": [],
+      "error": null
+    },
+    {
+      "id": "Q18",
+      "question": "LSTM을 PyTorch로 구현하는 법 알려줘",
+      "intent": "out_of_scope",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→out_of_scope  Q=\"LSTM을 PyTorch로 구현하는 법 알려줘\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 0.0,
+      "total_sec": 0.0,
+      "answer_chars": 117,
+      "answer": "죄송합니다. 현재 로드된 논문의 범위를 벗어난 질문입니다.\n\n논문에서 다루는 내용에 대해 질문해주세요. 예를 들어:\n- 논문의 핵심 개념 설명\n- 논문에서 사용된 방법론\n- 논문의 실험 결과\n- 관련 퀴즈 생성",
+      "sources_pages": [],
+      "error": null
+    },
+    {
+      "id": "Q19",
+      "question": "저자가 몇 살이야?",
+      "intent": "out_of_scope",
+      "intent_stage": "keyword",
+      "intent_log": [
+        "[intent] keyword→out_of_scope  Q=\"저자가 몇 살이야?\""
+      ],
+      "classify_sec": 0.0,
+      "first_token_sec": 0.0,
+      "total_sec": 0.0,
+      "answer_chars": 117,
+      "answer": "죄송합니다. 현재 로드된 논문의 범위를 벗어난 질문입니다.\n\n논문에서 다루는 내용에 대해 질문해주세요. 예를 들어:\n- 논문의 핵심 개념 설명\n- 논문에서 사용된 방법론\n- 논문의 실험 결과\n- 관련 퀴즈 생성",
+      "sources_pages": [],
+      "error": null
+    }
+  ]
+}
