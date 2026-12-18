@@ -47,8 +47,9 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
 
-# 답변에 섞인 한자 검출용 (동기 chat 경로에서 재시도 판단)
-_HANJA_RE = re.compile(r"[\u4e00-\u9fff]")
+# 답변에 섞인 한자·가나 검출용 (동기 chat 경로에서 재시도 판단)
+# NIM 검증(2026-12-18)에서 한자 2자, 가나 6자가 기존 기준(한자 3자)을 통과해 기준을 넓혔다.
+_CONTAMINATION_RE = re.compile(r"[\u4e00-\u9fff\u3040-\u30ff]")
 
 
 # =============================================================================
@@ -197,8 +198,8 @@ class PDFChatbot:
 
         result = self._invoke_chain(question, session_id)
 
-        if len(_HANJA_RE.findall(result["answer"])) >= 3:
-            _logger.warning("답변에 한자가 섞여 한국어로 다시 생성합니다.")
+        if len(_CONTAMINATION_RE.findall(result["answer"])) >= 2:
+            _logger.warning("답변에 한자·가나가 섞여 한국어로 다시 생성합니다.")
             result = self._invoke_chain(
                 question + "\n\n(반드시 한국어로만 답하세요. 한자와 중국어 문자는 쓰지 마세요.)",
                 f"{session_id}__ko_retry",
