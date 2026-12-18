@@ -86,18 +86,23 @@ jobs:
       - name: pdfchatbot-releases 레포에 배포 (선택)
         if: ${{ env.HAS_RELEASES_REPO == 'true' }}
         env:
-          RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
           RELEASES_REPO: ${{ secrets.RELEASES_REPO_NAME }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          git clone "https://x-access-token:${RELEASES_TOKEN}@github.com/${RELEASES_REPO}.git" releases_repo
-          cp "05_pdf_agent/PDFChatbot-${VERSION}.dmg" releases_repo/
+          # DMG는 GitHub 파일 크기 제한(100MB)을 넘어 저장소에 직접 커밋할 수 없어
+          # 릴리스 자산으로 올리고, 다운로드 페이지 링크만 갱신한다.
+          if gh release view "v${VERSION}" --repo "${RELEASES_REPO}" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" "05_pdf_agent/PDFChatbot-${VERSION}.dmg" --repo "${RELEASES_REPO}" --clobber
+          else
+            gh release create "v${VERSION}" "05_pdf_agent/PDFChatbot-${VERSION}.dmg" --repo "${RELEASES_REPO}" --title "PDFChatbot v${VERSION}" --notes "서명·공증 전 프리뷰 빌드입니다. 처음 실행할 때 Gatekeeper 경고가 뜨면 우클릭 후 열기를 선택하세요."
+          fi
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${RELEASES_REPO}.git" releases_repo
           cd releases_repo
-          # index.html의 DMG 링크와 버전 텍스트 업데이트
-          sed -i '' "s/PDFChatbot-[0-9][0-9.]*\.dmg/PDFChatbot-${VERSION}.dmg/g" index.html
+          sed -i '' "s|href=\"[^\"]*\.dmg\"|href=\"https://github.com/${RELEASES_REPO}/releases/download/v${VERSION}/PDFChatbot-${VERSION}.dmg\"|" index.html
           sed -i '' "s/v[0-9][0-9.]*/v${VERSION}/g" index.html
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add "PDFChatbot-${VERSION}.dmg" index.html
-          git commit -m "Release v${VERSION}"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Release v${VERSION}"
           git push
