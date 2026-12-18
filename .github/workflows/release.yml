@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+  # 태그 없이 빌드만 시험해볼 수 있게 수동 실행도 허용
+  workflow_dispatch:
 
 jobs:
   build-and-release:
@@ -68,7 +70,16 @@ jobs:
           xcrun stapler staple "PDFChatbot-${VERSION}.dmg"
           rm PDFChatbot.zip
 
-      - name: pdfchatbot-releases 레포에 배포
+      # 배포 단계가 실패하거나 건너뛰어져도 빌드 결과물을 받을 수 있게 보관
+      - name: DMG 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+                name: PDFChatbot-${{ steps.version.outputs.version }}-dmg
+                path: 05_pdf_agent/PDFChatbot-${{ steps.version.outputs.version }}.dmg
+                if-no-files-found: error
+      
+      - name: pdfchatbot-releases 레포에 배포 (선택)
+        if: ${{ secrets.RELEASES_REPO_TOKEN != '' && secrets.RELEASES_REPO_NAME != '' }}
         env:
           RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
           RELEASES_REPO: ${{ secrets.RELEASES_REPO_NAME }}
