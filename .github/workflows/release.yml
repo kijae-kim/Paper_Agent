@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-and-release:
-    runs-on: macos-14
+    runs-on: macos-latest
     # 단계 if 조건에서는 secrets를 직접 참조할 수 없어 존재 여부만 env로 넘긴다
     env:
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERT_P12 != '' }}
