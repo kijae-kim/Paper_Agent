@@ -10,6 +10,11 @@ on:
 jobs:
   build-and-release:
     runs-on: macos-14
+    # 단계 if 조건에서는 secrets를 직접 참조할 수 없어 존재 여부만 env로 넘긴다
+    env:
+      HAS_APPLE_CERT: ${{ secrets.APPLE_CERT_P12 != '' }}
+      HAS_APPLE_ID: ${{ secrets.APPLE_ID != '' }}
+      HAS_RELEASES_REPO: ${{ secrets.RELEASES_REPO_TOKEN != '' && secrets.RELEASES_REPO_NAME != '' }}
 
     steps:
       - name: 소스 체크아웃
@@ -37,7 +42,7 @@ jobs:
           echo "빌드 버전: $VERSION"
 
       - name: 코드 서명 인증서 복원 (선택)
-        if: ${{ secrets.APPLE_CERT_P12 != '' }}
+        if: ${{ env.HAS_APPLE_CERT == 'true' }}
         run: |
           echo "${{ secrets.APPLE_CERT_P12 }}" | base64 --decode > cert.p12
           security create-keychain -p "" build.keychain
@@ -56,7 +61,7 @@ jobs:
           APPLE_CERT_NAME: ${{ secrets.APPLE_CERT_NAME }}
 
       - name: 공증 (선택)
-        if: ${{ secrets.APPLE_ID != '' }}
+        if: ${{ env.HAS_APPLE_ID == 'true' }}
         working-directory: 05_pdf_agent
         run: |
           VERSION="${{ steps.version.outputs.version }}"
@@ -79,7 +84,7 @@ jobs:
                 if-no-files-found: error
       
       - name: pdfchatbot-releases 레포에 배포 (선택)
-        if: ${{ secrets.RELEASES_REPO_TOKEN != '' && secrets.RELEASES_REPO_NAME != '' }}
+        if: ${{ env.HAS_RELEASES_REPO == 'true' }}
         env:
           RELEASES_TOKEN: ${{ secrets.RELEASES_REPO_TOKEN }}
           RELEASES_REPO: ${{ secrets.RELEASES_REPO_NAME }}
