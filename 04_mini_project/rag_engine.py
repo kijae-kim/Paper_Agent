@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import os
 import tempfile
 from dataclasses import dataclass, field
@@ -38,12 +39,16 @@ from langchain_community.retrievers import BM25Retriever
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnableLambda
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_ollama import ChatOllama
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
+
+# 답변에 섞인 한자 검출용 (동기 chat 경로에서 재시도 판단)
+_HANJA_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
 # =============================================================================
@@ -68,6 +73,8 @@ class RAGConfig:
     llm_model: str = "llama3.2:3b"
     # 사실 기반 답변이 목적이므로 temperature는 낮게 설정
     llm_temperature: float = 0.0
+    # 답변 폭주 방지 상한. 평가 답변 평균 약 1,300자, 최장 정상 답변 약 2,400자 기준
+    max_answer_tokens: int = 1536
     # FAISS 인덱스 디스크 캐시 위치
     cache_dir: Path = field(default_factory=lambda: _DEFAULT_CACHE_DIR)
 
@@ -189,6 +196,13 @@ class PDFChatbot:
             return {"answer": "", "sources": [], "query": question}
 
         result = self._invoke_chain(question, session_id)
+
+        if len(_HANJA_RE.findall(result["answer"])) >= 3:
+            _logger.warning("답변에 한자가 섞여 한국어로 다시 생성합니다.")
+            result = self._invoke_chain(
+                question + "\n\n(반드시 한국어로만 답하세요. 한자와 중국어 문자는 쓰지 마세요.)",
+                f"{session_id}__ko_retry",
+            )
 
         sources: list[Document] = result.get("context", [])
         self._last_sources = sources
@@ -407,6 +421,8 @@ class PDFChatbot:
         llm = self._llm or ChatOllama(
             model=self._config.llm_model,
             temperature=self._config.llm_temperature,
+            num_predict=self._config.max_answer_tokens,
+            repeat_penalty=1.15,
         )
 
         # 후속 질문("그것의 정확도는?")을 독립적인 질문("CNN 모델의 정확도는?")으로 재작성
@@ -426,18 +442,30 @@ class PDFChatbot:
         qa_prompt = ChatPromptTemplate.from_messages([
             (
                 "system",
-                "You are a helpful research assistant. "
-                "Answer the question based ONLY on the following context. "
-                "If the answer is not found in the context, respond with: "
-                "'해당 정보를 문서에서 찾을 수 없습니다.' "
-                "Always answer in Korean.\n\nContext:\n{context}",
+                "당신은 논문 내용을 설명하는 연구 도우미입니다. "
+                "아래 문맥에 있는 내용만으로 답하세요. 문맥에 없으면 "
+                "'해당 정보를 문서에서 찾을 수 없습니다.'라고만 답하세요. "
+                "답변은 반드시 한국어로만 작성하세요. 한자, 중국어, 일본어 문자는 쓰지 마세요. "
+                "모델명, 수식, 인용 같은 고유명사는 원문 표기를 유지해도 됩니다. "
+                "같은 내용을 반복하지 말고, 질문이 요구하는 범위 안에서 간결하게 답하세요."
+                "\n\n문맥:\n{context}",
             ),
             MessagesPlaceholder("chat_history"),
             ("human", "{input}"),
         ])
 
+        history_aware_retriever = create_history_aware_retriever(
+            llm, retriever, contextualize_prompt
+        )
+
+        def _retrieve(inputs: dict) -> list[Document]:
+            # 첫 질문은 재작성할 히스토리가 없으므로 LLM 호출을 건너뛴다.
+            if not inputs.get("chat_history"):
+                return retriever.invoke(inputs["input"])
+            return history_aware_retriever.invoke(inputs)
+
         rag_chain = create_retrieval_chain(
-            create_history_aware_retriever(llm, retriever, contextualize_prompt),
+            RunnableLambda(_retrieve),
             create_stuff_documents_chain(llm, qa_prompt),
         )
 

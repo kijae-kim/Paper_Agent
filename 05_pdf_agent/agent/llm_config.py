@@ -29,6 +29,8 @@ _DEFAULT_MODEL: dict[str, str] = {
     "google":    "gemini-2.0-flash",
 }
 _DEFAULT_TEMPERATURE = 0.0
+# 답변 폭주 방지 상한 (평가 답변 평균 약 1,300자 기준). rag_engine RAGConfig와 같은 값.
+_MAX_ANSWER_TOKENS = 1536
 
 
 # ── preferences.json 읽기/쓰기 ────────────────────────────────────────────────
@@ -95,25 +97,25 @@ def get_chat_llm(temperature: float | None = None):
         api_key = get_api_key("openai")
         if not api_key:
             raise ValueError("OpenAI API 키가 설정되지 않았습니다.")
-        return ChatOpenAI(model=model, temperature=temp, api_key=api_key)
+        return ChatOpenAI(model=model, temperature=temp, api_key=api_key, max_tokens=_MAX_ANSWER_TOKENS)
 
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic
         api_key = get_api_key("anthropic")
         if not api_key:
             raise ValueError("Anthropic API 키가 설정되지 않았습니다.")
-        return ChatAnthropic(model=model, temperature=temp, api_key=api_key)
+        return ChatAnthropic(model=model, temperature=temp, api_key=api_key, max_tokens=_MAX_ANSWER_TOKENS)
 
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
         api_key = get_api_key("google")
         if not api_key:
             raise ValueError("Google API 키가 설정되지 않았습니다.")
-        return ChatGoogleGenerativeAI(model=model, temperature=temp, google_api_key=api_key)
+        return ChatGoogleGenerativeAI(model=model, temperature=temp, google_api_key=api_key, max_output_tokens=_MAX_ANSWER_TOKENS)
 
     # 기본: ollama
     from langchain_ollama import ChatOllama
-    return ChatOllama(model=model, temperature=temp)
+    return ChatOllama(model=model, temperature=temp, num_predict=_MAX_ANSWER_TOKENS, repeat_penalty=1.15)
 
 
 def get_intent_llm():
