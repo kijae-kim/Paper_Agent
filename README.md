@@ -68,7 +68,7 @@
 - **🎚 답변 스타일** — 간결 / 기본 / 상세 선택
 - **🔌 멀티 프로바이더** — Ollama(기본) · OpenAI · Anthropic · Google Gemini를 설정 탭에서 전환
 - **📚 학습 세션** — 논문 해시별 질문 기록·개념 이해도 저장, "이어서 학습하기"
-- **📦 배포** — py2app `.app` → `.dmg`, 태그 푸시 시 GitHub Actions로 자동 빌드
+- **📦 패키징** — py2app `.app` → `.dmg` 빌드 스크립트와 GitHub Actions 워크플로 준비 (정식 릴리스는 서명·공증 후 예정)
 
 ---
 
@@ -151,7 +151,7 @@ flowchart LR
 ### 4. 배포 파이프라인
 
 - `py2app`으로 `.app` 번들 → `create-dmg`로 `.dmg` 생성 (`05_pdf_agent/build.sh`)
-- `v*` 태그 푸시 시 GitHub Actions(macOS runner)에서 자동 빌드·릴리스
+- `v*` 태그 푸시 시 GitHub Actions(macOS runner)에서 자동 빌드하도록 워크플로 구성 (아직 공개 릴리스 없음)
 - py2app이 복사한 `liblzma` dylib 서명이 깨져 실행이 막히는 문제 → 빌드 단계에서 dylib 교체 후 재서명
 - 상세 과정: [`05_pdf_agent/DEPLOYMENT.md`](05_pdf_agent/DEPLOYMENT.md)
 
